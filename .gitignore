@@ -1,0 +1,6 @@
+.venv/
+_generator/
+project.ipynb
+checks.md
+README.md
+tasks.md
