@@ -182,7 +182,6 @@ def normalize_z_score(data: np.ndarray) -> np.ndarray:
 
     return normalized
 
-# Main
 def main() -> None:
     store_sales = load_store_sales(DATA_PATH)
     store_names = load_store_names(DATA_PATH)
