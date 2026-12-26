@@ -173,7 +173,6 @@ def summarize_by_category(df):
 
     return summary
 
-
 def main():
     products = load_dataframe(DATA_PATH / "products.csv")
     customers = load_dataframe(DATA_PATH / "customers.csv")
