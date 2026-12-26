@@ -157,6 +157,22 @@ def signup_date_to_datetime(df):
     print("Signup date:", df_copy["signup_date"].head(10))
     return df_copy
 
+def summarize_by_category(df):
+    summary = (
+        df.groupby("category")
+        .agg(
+            products_count=("product_name", "size"),
+            avg_price=("price", "mean"),
+            max_price=("price", "max"),
+        )
+        .sort_values("products_count", ascending=False)
+    )
+
+    print("Summary by category:")
+    print(summary)
+
+    return summary
+
 
 def main():
     products = load_dataframe(DATA_PATH / "products.csv")
@@ -178,6 +194,8 @@ def main():
     clean_birth_year(customers)
 
     signup_date_to_datetime(customers)
+
+    summarize_by_category(products)
 
 if __name__ == "__main__":
     main()
