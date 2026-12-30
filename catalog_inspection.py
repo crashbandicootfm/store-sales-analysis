@@ -2,6 +2,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from save_clean_tables import save_and_verify
+
 DATA_PATH = Path("data")
 
 EXPENSIVE_PRICE = 200
@@ -190,6 +192,14 @@ def main() -> None:
     customers = signup_date_to_datetime(customers)
 
     summarize_by_category(products)
+
+    save_and_verify(products, "products")
+    save_and_verify(
+        customers,
+        "customers",
+        date_columns=["signup_date"],
+        dtypes={"birth_year_clean": "Int64"},
+    )
 
 
 if __name__ == "__main__":

@@ -2,6 +2,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from save_clean_tables import save_and_verify
+
 DATA_PATH = Path(__file__).resolve().parent / "data"
 
 
@@ -60,10 +62,16 @@ def clean_orders(df: pd.DataFrame) -> pd.DataFrame:
     )
 
 
-def main():
+def main() -> None:
+    """Clean the orders table and save the cleaned orders tables."""
     orders = load_dataframe(DATA_PATH / "orders.csv")
+    order_items = load_dataframe(DATA_PATH / "order_items.csv")
+
     cleaned_orders = clean_orders(orders)
     print("Orders shape:", orders.shape, "->", cleaned_orders.shape)
+
+    save_and_verify(cleaned_orders, "orders", date_columns=["order_date"])
+    save_and_verify(order_items, "order_items")
 
 
 if __name__ == "__main__":
