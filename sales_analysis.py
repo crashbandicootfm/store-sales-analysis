@@ -1,10 +1,12 @@
 from pathlib import Path
+
 import numpy as np
 
-DATA_PATH = Path('data')
+DATA_PATH = Path("data")
 
 
 def load_store_sales(path: Path) -> np.ndarray:
+    """Load the sales array and print its basic properties."""
     sales = np.load(path / "store_sales.npy")
 
     print("Shape:", sales.shape)  # (365, 5) - 365 rows, 5 columns
@@ -15,7 +17,9 @@ def load_store_sales(path: Path) -> np.ndarray:
 
     return sales
 
+
 def load_store_names(path: Path) -> list[str]:
+    """Read store names from a text file, one name per line."""
     with open(path / "store_names.txt", "r", encoding="utf-8") as file:
         names = file.read().splitlines()  # splitlines is used to create a list from file
 
@@ -23,50 +27,57 @@ def load_store_names(path: Path) -> list[str]:
 
     return names
 
-# Sales in January
+
 def print_sales_january(data: np.ndarray) -> None:
+    """Print January sales of the third shop."""
     january_sales = data[:31, 2]  # the 3rd shop has the index 2, january is 31 days
 
     print("Sales january:", january_sales)
     print("Shape:", january_sales.shape)
 
-# Sales for the last 7 days
+
 def print_sales_last_7_days(data: np.ndarray) -> None:
+    """Print sales of all shops for the last 7 days."""
     last_week_sales = data[-7:, :]  # : - take all shops, -7: last 7 days
 
     print("Sales last 7 days:", last_week_sales)
     print("Shape:", last_week_sales.shape)
 
-# Sales every 7 days
+
 def print_sales_sunday(data: np.ndarray) -> None:
+    """Print sales of every 7th day, starting from the first day."""
     sunday_sales = data[::7, :]
 
     print("Sales sunday:", sunday_sales)
     print("Shape:", sunday_sales.shape)
 
-# Sales on day 100
+
 def print_sales_day_100(data: np.ndarray) -> None:
+    """Print sales of the first shop on the day with index 100."""
     day_100_sales = data[100, 0]
 
     print("Sales day 100:", day_100_sales)
     print("Shape:", np.shape(day_100_sales))
 
-# NaN counts
+
 def print_nan_counts(data: np.ndarray) -> None:
+    """Print the total number of NaN values and the number per shop."""
     total_nan_count = np.isnan(data).sum()
     shop_nan_counts = np.isnan(data).sum(axis=0)  # axis=0 - shops (columns)
 
     print("NaN counts:", total_nan_count)
     print("NaN counts by shop:", shop_nan_counts)
 
-# Find NaN indices
+
 def print_nan_indices(data: np.ndarray) -> None:
+    """Print the (day, store) indices of all NaN values."""
     missing_indices = np.argwhere(np.isnan(data))
 
     print("NaN indices:", missing_indices)
 
-# Calculate statistics
+
 def calculate_sales_statistics(data: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Print per-shop statistics and return the mean and std for anomaly detection."""
     shop_means = np.nanmean(data, axis=0)
     shop_medians = np.nanmedian(data, axis=0)
     shop_stds = np.nanstd(data, axis=0)
@@ -81,19 +92,21 @@ def calculate_sales_statistics(data: np.ndarray) -> tuple[np.ndarray, np.ndarray
 
     return shop_means, shop_stds
 
-# Calculate daily mean
+
 def print_daily_mean(data: np.ndarray) -> None:
+    """Print the mean sales across all shops for each day."""
     daily_averages = np.nanmean(data, axis=1)
 
     print("Daily mean:", daily_averages)
     print("Shape:", daily_averages.shape)
 
-# Find anomalies
+
 def find_anomalies(
     data: np.ndarray,
     shop_means: np.ndarray,
     shop_stds: np.ndarray,
 ) -> np.ndarray:
+    """Return a mask of sales above mean + 4 std of the shop."""
     anomaly_threshold = shop_means + 4 * shop_stds
     print("Threshold:", anomaly_threshold)
 
@@ -104,9 +117,10 @@ def find_anomalies(
 
     return mask
 
-# Clean sales data
+
 def clean_sales_data(data: np.ndarray, mask: np.ndarray) -> np.ndarray:
-    # copy of massive
+    """Replace anomalies and NaN values with the median of the shop."""
+    # copy of the array
     cleaned = data.copy()
 
     # check if the sale is an anomaly or NaN
@@ -131,8 +145,9 @@ def clean_sales_data(data: np.ndarray, mask: np.ndarray) -> np.ndarray:
 
     return cleaned
 
-# Create 3-dimensional array
+
 def create_weekly_sales(data: np.ndarray) -> np.ndarray:
+    """Reshape daily sales into (52 weeks, 7 days, 5 shops), dropping the last day."""
     # axis=0 - 52 weeks, axis=1 - 7 days, axis=2 - 5 shops
     weekly = data[:364].reshape(52, 7, 5)
 
@@ -140,9 +155,10 @@ def create_weekly_sales(data: np.ndarray) -> np.ndarray:
 
     return weekly
 
-# Calculate mean sales by weekday
+
 def calculate_weekday_mean(data: np.ndarray) -> np.ndarray:
-    # mean price by day of the week
+    """Return the mean sales by weekday and shop over all weeks."""
+    # mean sales by day of the week
     weekday_means = np.mean(data, axis=0)
 
     print("Weekly mean shape:", weekday_means.shape)
@@ -151,23 +167,26 @@ def calculate_weekday_mean(data: np.ndarray) -> np.ndarray:
 
     return weekday_means
 
-# Find strongest weekday
+
 def print_strongest_day(data: np.ndarray) -> None:
+    """Print the weekday with the highest average sales across all shops."""
     daily_averages = np.mean(data, axis=1)
     strongest_weekday = np.argmax(daily_averages)
 
     print("Strongest weekday:", strongest_weekday)
     print("Average sales:", daily_averages[strongest_weekday])
 
-# Find strongest weekday for each store
+
 def print_strongest_per_store(data: np.ndarray, shop_names: list[str]) -> None:
+    """Print the strongest weekday for each store."""
     strongest_days = np.argmax(data, axis=0)
 
     for shop_index, weekday_index in enumerate(strongest_days):
         print(shop_names[shop_index], ":", weekday_index)
 
-# Z-score normalization
+
 def normalize_z_score(data: np.ndarray) -> np.ndarray:
+    """Normalize the sales of each shop to zero mean and unit std."""
     column_means = np.mean(data, axis=0)
     column_stds = np.std(data, axis=0)
 
@@ -181,7 +200,9 @@ def normalize_z_score(data: np.ndarray) -> np.ndarray:
 
     return normalized
 
-def main():
+
+def main() -> None:
+    """Run the whole sales analysis pipeline."""
     store_sales = load_store_sales(DATA_PATH)
     store_names = load_store_names(DATA_PATH)
 
@@ -217,6 +238,7 @@ def main():
 
     # Normalization
     normalize_z_score(cleaned_data)
+
 
 if __name__ == "__main__":
     main()
